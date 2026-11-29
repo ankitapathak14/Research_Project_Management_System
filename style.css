@@ -1,0 +1,480 @@
+/* =========================================================
+   RPMS — Unified Light Academic Theme
+   ========================================================= */
+
+/* Main application canvas */
+.stApp {
+    background-color: #F8FAFC;
+    color: #1E293B;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+/* Blend top Streamlit toolbar with light canvas */
+[data-testid="stHeader"] {
+    background-color: rgba(248, 250, 252, 0.85);
+    backdrop-filter: blur(6px);
+}
+
+/* Main content container */
+.block-container {
+    max-width: 1200px;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+}
+
+/* Typography */
+h1 {
+    color: #0F172A;
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+}
+
+h2, h3 {
+    color: #0F172A;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+/* Unified page header */
+.page-header {
+    padding-bottom: 1rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid #E2E8F0;
+}
+
+.page-header h1 {
+    margin: 0 0 0.25rem 0;
+}
+
+.page-subtitle {
+    color: #64748B;
+    font-size: 0.95rem;
+    margin: 0;
+    line-height: 1.5;
+}
+
+.section-label {
+    color: #2563EB;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin: 0 0 0.25rem 0;
+}
+
+.section-heading {
+    color: #0F172A;
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin: 0 0 0.2rem 0;
+    line-height: 1.35;
+}
+
+.section-sub {
+    color: #64748B;
+    font-size: 0.85rem;
+    margin: 0 0 0.9rem 0;
+    line-height: 1.45;
+}
+
+.card-title {
+    color: #0F172A;
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin: 0 0 0.2rem 0;
+}
+
+.card-subtitle {
+    color: #64748B;
+    font-size: 0.84rem;
+    margin: 0 0 0.9rem 0;
+}
+
+/* =========================================================
+   Sidebar (Bright Light Academic Surface)
+   ========================================================= */
+[data-testid="stSidebar"] {
+    background-color: #FFFFFF;
+    border-right: 1px solid #E2E8F0;
+}
+
+.sidebar-brand {
+    padding: 0.25rem 0 0.75rem 0;
+}
+
+.sidebar-brand-title {
+    color: #0F172A;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.sidebar-brand-sub {
+    color: #64748B;
+    font-size: 0.78rem;
+    margin: 0.2rem 0 0 0;
+}
+
+.sidebar-user-card {
+    background-color: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 0.75rem 0.9rem;
+    margin-bottom: 0.75rem;
+}
+
+.sidebar-user-label {
+    color: #64748B;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 0 0 0.2rem 0;
+}
+
+.sidebar-user-name {
+    color: #0F172A;
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin: 0 0 0.35rem 0;
+}
+
+.role-pill {
+    display: inline-block;
+    background-color: #EFF6FF;
+    color: #1D4ED8;
+    border: 1px solid #DBEAFE;
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-size: 0.73rem;
+    font-weight: 600;
+}
+
+/* Sidebar radio navigation */
+[data-testid="stSidebar"] [role="radiogroup"] {
+    gap: 4px;
+}
+
+[data-testid="stSidebar"] [role="radiogroup"] label {
+    background-color: transparent;
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    color: #334155;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+[data-testid="stSidebar"] [role="radiogroup"] label:hover {
+    background-color: #F1F5F9;
+    color: #0F172A;
+}
+
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {
+    background-color: #EFF6FF;
+    color: #1D4ED8;
+    font-weight: 600;
+}
+
+/* Secondary utility button in sidebar (Logout) */
+[data-testid="stSidebar"] .stButton > button {
+    background-color: #FFFFFF;
+    color: #334155;
+    border: 1px solid #CBD5E1;
+    box-shadow: none;
+}
+
+[data-testid="stSidebar"] .stButton > button:hover {
+    background-color: #F8FAFC;
+    color: #0F172A;
+    border-color: #94A3B8;
+}
+
+/* =========================================================
+   Buttons & Inputs
+   ========================================================= */
+.stButton > button,
+.stFormSubmitButton > button {
+    background-color: #2563EB;
+    color: #FFFFFF;
+    border: 1px solid #2563EB;
+    border-radius: 8px;
+    padding: 0.45rem 1.2rem;
+    min-height: 2.5rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.stButton > button:hover,
+.stFormSubmitButton > button:hover {
+    background-color: #1D4ED8;
+    border-color: #1D4ED8;
+    color: #FFFFFF;
+}
+
+.stTextInput input,
+.stTextArea textarea,
+.stDateInput input,
+.stSelectbox div[data-baseweb="select"] > div {
+    background-color: #FFFFFF;
+    border-radius: 8px;
+    border-color: #CBD5E1;
+    color: #1E293B;
+}
+
+.stTextInput input:focus,
+.stTextArea textarea:focus {
+    border-color: #2563EB;
+    box-shadow: 0 0 0 1px #2563EB;
+}
+
+/* Forms */
+[data-testid="stForm"] {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 1.25rem 1.4rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+/* Data tables */
+[data-testid="stDataFrame"] {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+}
+
+/* Dividers */
+hr {
+    border-color: #E2E8F0;
+    margin: 1.25rem 0;
+}
+
+/* =========================================================
+   Dashboard Metric Cards
+   ========================================================= */
+.metric-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 1.15rem 1.25rem;
+    min-height: 118px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.metric-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.65rem;
+}
+
+.metric-label {
+    color: #64748B;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+.metric-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background-color: #EFF6FF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+}
+
+.metric-value {
+    color: #0F172A;
+    font-size: 1.85rem;
+    font-weight: 700;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+}
+
+/* =========================================================
+   Project & Status Cards
+   ========================================================= */
+.project-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 0.75rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.project-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.25rem;
+}
+
+.project-title {
+    color: #0F172A;
+    font-size: 0.98rem;
+    font-weight: 600;
+    margin: 0;
+    line-height: 1.35;
+}
+
+.project-description {
+    color: #64748B;
+    font-size: 0.83rem;
+    margin: 0 0 0.8rem 0;
+}
+
+.progress-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.78rem;
+    color: #64748B;
+    margin-bottom: 0.35rem;
+    font-weight: 500;
+}
+
+.progress-track {
+    width: 100%;
+    height: 7px;
+    background-color: #E2E8F0;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background-color: #2563EB;
+    border-radius: 999px;
+}
+
+.status-summary-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 0.75rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.status-summary-desc {
+    color: #64748B;
+    font-size: 0.82rem;
+    margin: 0.35rem 0 0 0;
+}
+
+.status-summary-count {
+    color: #0F172A;
+    font-size: 1.55rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Status badges */
+.status-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-progress {
+    background-color: #DBEAFE;
+    color: #1D4ED8;
+}
+
+.status-completed {
+    background-color: #DCFCE7;
+    color: #15803D;
+}
+
+.status-pending {
+    background-color: #FEF3C7;
+    color: #B45309;
+}
+
+.status-rejected {
+    background-color: #FEE2E2;
+    color: #B91C1C;
+}
+
+/* Read-only detail preview box */
+.detail-box {
+    background-color: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    color: #334155;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    margin-top: 0.35rem;
+    margin-bottom: 0.75rem;
+}
+
+.detail-box-label {
+    color: #64748B;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.3rem;
+}
+
+/* Centered auth brand header */
+.auth-header {
+    text-align: center;
+    margin-bottom: 1.25rem;
+    padding-top: 1rem;
+}
+
+.auth-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background-color: #EFF6FF;
+    border: 1px solid #DBEAFE;
+    font-size: 1.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.auth-title {
+    color: #0F172A;
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 0.25rem 0;
+}
+
+.auth-subtitle {
+    color: #64748B;
+    font-size: 0.92rem;
+    margin: 0;
+}
