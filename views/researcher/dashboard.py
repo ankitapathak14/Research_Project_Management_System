@@ -1,6 +1,6 @@
 import html
 import streamlit as st
-from database import get_projects
+from database import get_projects, get_proposals
 
 
 def _status_badge_class(status):
@@ -15,7 +15,8 @@ def show_dashboard():
 
     user = st.session_state["user"]
 
-    projects = get_projects(user["user_id"])
+    projects = get_projects(researcher_id=user["user_id"])
+    proposals = get_proposals(researcher_id=str(user["user_id"]))
 
     total_projects = len(projects)
 
@@ -71,8 +72,6 @@ def show_dashboard():
             """,
             unsafe_allow_html=True
         )
-
-    st.write("")
 
     # Project progress & status breakdown
     left, right = st.columns([1.45, 1], gap="large")
@@ -148,7 +147,28 @@ def show_dashboard():
                 unsafe_allow_html=True
             )
 
-    st.write("")
+    # Proposal status & supervisor feedback
+    st.markdown(
+        """
+        <p class="section-heading">Proposal Status & Supervisor Feedback</p>
+        <p class="section-sub">Latest approval outcomes and feedback from your supervisor.</p>
+        """,
+        unsafe_allow_html=True
+    )
+
+    if proposals:
+        proposal_table = [
+            {
+                "Proposal ID": p["proposal_id"],
+                "Project": p["title"],
+                "Status": p["status"],
+                "Supervisor Feedback": p["feedback"]
+            }
+            for p in proposals
+        ]
+        st.dataframe(proposal_table, width="stretch", hide_index=True)
+    else:
+        st.info("You haven't submitted any proposals yet.")
 
     # Recent projects table
     st.markdown(

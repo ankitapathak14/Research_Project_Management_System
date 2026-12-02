@@ -5,7 +5,8 @@ from database import (
     get_projects,
     get_proposals,
     get_milestones,
-    get_documents
+    get_documents,
+    get_users_map
 )
 
 
@@ -20,11 +21,13 @@ def _status_badge_class(status):
 def show_dashboard():
 
     user = st.session_state["user"]
+    supervisor_id = user["user_id"]
 
-    projects = get_projects()
-    proposals = get_proposals()
-    milestones = get_milestones()
-    documents = get_documents()
+    projects = get_projects(supervisor_id=supervisor_id)
+    proposals = get_proposals(supervisor_id=supervisor_id)
+    milestones = get_milestones(supervisor_id=supervisor_id)
+    documents = get_documents(supervisor_id=supervisor_id)
+    users_map = get_users_map()
 
     pending_proposals = sum(
         1 for proposal in proposals
@@ -41,6 +44,11 @@ def show_dashboard():
         if project["status"] == "In Progress"
     )
 
+    pending_projects = sum(
+        1 for project in projects
+        if project["status"] == "Pending"
+    )
+
     completed_projects = sum(
         1 for project in projects
         if project["status"] == "Completed"
@@ -52,18 +60,18 @@ def show_dashboard():
             <p class="section-label">SUPERVISOR OVERVIEW</p>
             <h1>Welcome, {html.escape(user["name"])}!</h1>
             <p class="page-subtitle">
-                Monitor research projects and review researcher submissions.
+                Monitor assigned research projects, review proposals, and track researcher submissions.
             </p>
         </div>
         """,
         unsafe_allow_html=True
     )
 
-    # Summary cards
+    # Summary KPI cards
     col1, col2, col3, col4 = st.columns(4, gap="medium")
 
     metrics = [
-        ("📁", "Total Projects", len(projects)),
+        ("📁", "Assigned Projects", len(projects)),
         ("📝", "Pending Proposals", pending_proposals),
         ("📄", "Pending Feedback", pending_feedback),
         ("✅", "Completed Projects", completed_projects)
@@ -83,8 +91,7 @@ def show_dashboard():
             unsafe_allow_html=True
         )
 
-    st.write("")
-
+    # Project Overview & Project Status
     left, right = st.columns([1.45, 1], gap="large")
 
     with left:
@@ -92,17 +99,18 @@ def show_dashboard():
         st.markdown(
             """
             <p class="section-heading">Project Overview</p>
-            <p class="section-sub">Current research project progress.</p>
+            <p class="section-sub">Progress across assigned and open research projects.</p>
             """,
             unsafe_allow_html=True
         )
 
         if projects:
 
-            for project in projects[:3]:
+            for project in projects[:4]:
 
                 progress = max(0, min(100, int(project["progress"])))
                 badge_class = _status_badge_class(project["status"])
+                researcher_name = users_map.get(project.get("researcher_id"), "Unassigned")
 
                 st.markdown(
                     f"""
@@ -111,7 +119,9 @@ def show_dashboard():
                             <p class="project-title">{html.escape(project["title"])}</p>
                             <span class="status-badge {badge_class}">{html.escape(project["status"])}</span>
                         </div>
-                        <p class="project-description">{html.escape(project["research_area"])}</p>
+                        <p class="project-description">
+                            {html.escape(project["research_area"])} · Researcher: {html.escape(str(researcher_name))}
+                        </p>
                         <div class="progress-meta">
                             <span>Completion</span>
                             <span>{progress}%</span>
@@ -125,22 +135,23 @@ def show_dashboard():
                 )
 
         else:
-            st.info("No research projects available.")
+            st.info("No assigned research projects available.")
 
     with right:
 
         st.markdown(
             """
             <p class="section-heading">Project Status</p>
-            <p class="section-sub">Overall project and review summary.</p>
+            <p class="section-sub">Current distribution of project and review states.</p>
             """,
             unsafe_allow_html=True
         )
 
         status_cards = [
-            ("Ongoing Projects", ongoing_projects, "status-progress", "Projects currently in progress"),
-            ("Completed Projects", completed_projects, "status-completed", "Projects marked completed"),
-            ("Pending Proposals", pending_proposals, "status-pending", "Proposals awaiting supervisor review")
+            ("In Progress", ongoing_projects, "status-progress", "Projects actively progressing"),
+            ("Pending", pending_projects, "status-pending", "Projects awaiting initial progress"),
+            ("Completed", completed_projects, "status-completed", "Projects marked completed"),
+            ("Pending Proposals", pending_proposals, "status-pending", "Proposals awaiting review")
         ]
 
         for label, value, badge_class, description in status_cards:
@@ -156,8 +167,6 @@ def show_dashboard():
                 """,
                 unsafe_allow_html=True
             )
-
-    st.write("")
 
     # Pending proposals
     st.markdown(
@@ -177,6 +186,7 @@ def show_dashboard():
 
         proposal_data = [
             {
+                "Proposal ID": proposal["proposal_id"],
                 "Project": proposal["title"],
                 "Researcher ID": proposal["researcher_id"],
                 "Status": proposal["status"]
@@ -192,8 +202,6 @@ def show_dashboard():
 
     else:
         st.info("There are no pending proposals.")
-
-    st.write("")
 
     # Recent milestones
     st.markdown(

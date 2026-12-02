@@ -15,6 +15,8 @@ def show_proposal_review():
     role = user["role"]
     user_id = str(user["user_id"])
 
+    flash_msg = st.session_state.pop("prop_flash_success", None)
+
     st.markdown(
         """
         <div class="page-header">
@@ -26,12 +28,15 @@ def show_proposal_review():
         unsafe_allow_html=True
     )
 
+    if flash_msg:
+        st.success(flash_msg)
+
     # RESEARCHER VIEW
 
     if role == "Researcher":
 
-        projects = get_projects(user["user_id"])
-        proposals = get_proposals(user_id)
+        projects = get_projects(researcher_id=user["user_id"])
+        proposals = get_proposals(researcher_id=user_id)
 
         st.markdown(
             """
@@ -45,15 +50,28 @@ def show_proposal_review():
 
     elif role == "Supervisor":
 
-        proposals = get_proposals()
+        all_proposals = get_proposals(supervisor_id=user["user_id"])
 
-        st.markdown(
-            """
-            <p class="section-heading">Review Submitted Proposals</p>
-            <p class="section-sub">Evaluate researcher proposals and record review decisions.</p>
-            """,
-            unsafe_allow_html=True
-        )
+        col_head, col_filter = st.columns([2, 1], gap="medium")
+        with col_head:
+            st.markdown(
+                """
+                <p class="section-heading">Review Submitted Proposals</p>
+                <p class="section-sub">Evaluate researcher proposals and record review decisions.</p>
+                """,
+                unsafe_allow_html=True
+            )
+        with col_filter:
+            status_filter = st.selectbox(
+                "Filter by Status",
+                ["All", "Pending", "Approved", "Rejected"],
+                label_visibility="collapsed"
+            )
+
+        if status_filter == "All":
+            proposals = all_proposals
+        else:
+            proposals = [p for p in all_proposals if p["status"] == status_filter]
 
     # ADMINISTRATOR VIEW
 
@@ -93,13 +111,56 @@ def show_proposal_review():
         )
 
     else:
-        st.info("No proposals have been submitted yet.")
+        st.info("No proposals match the current view.")
 
-    # RESEARCHER SUBMIT PROPOSAL
+    # RESEARCHER: PROPOSAL FEEDBACK INSPECTOR & SUBMIT PROPOSAL
 
     if role == "Researcher":
 
-        st.write("")
+        if proposals:
+            st.markdown(
+                """
+                <p class="section-heading">Proposal Status & Feedback Details</p>
+                <p class="section-sub">Select a submitted proposal to read the complete supervisor feedback.</p>
+                """,
+                unsafe_allow_html=True
+            )
+
+            with st.container(border=True):
+                proposal_ids = [p["proposal_id"] for p in proposals]
+                selected_pid = st.selectbox(
+                    "Select Proposal to Inspect",
+                    proposal_ids,
+                    format_func=lambda pid: next(
+                        f'{p["title"]} — {p["status"]} (Proposal #{p["proposal_id"]})'
+                        for p in proposals
+                        if p["proposal_id"] == pid
+                    )
+                )
+                sel = next(p for p in proposals if p["proposal_id"] == selected_pid)
+
+                col_d1, col_d2 = st.columns(2, gap="large")
+                with col_d1:
+                    st.markdown(
+                        f"""
+                        <div class="detail-box">
+                            <div class="detail-box-label">Proposal Details</div>
+                            {html.escape(sel["proposal_details"])}
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
+                with col_d2:
+                    st.markdown(
+                        f"""
+                        <div class="detail-box">
+                            <div class="detail-box-label">Status: {html.escape(sel["status"])} · Supervisor Feedback</div>
+                            {html.escape(sel["feedback"])}
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
+
         st.markdown(
             """
             <p class="section-heading">Submit a New Proposal</p>
@@ -113,7 +174,7 @@ def show_proposal_review():
             with st.form("proposal_form"):
 
                 project_options = {
-                    project["title"]: project["id"]
+                    f'{project["title"]} (ID: {project["id"]})': project["id"]
                     for project in projects
                 }
 
@@ -144,10 +205,10 @@ def show_proposal_review():
                         add_proposal(
                             project_id,
                             user_id,
-                            proposal_details
+                            proposal_details.strip()
                         )
 
-                        st.success("Proposal submitted successfully!")
+                        st.session_state["prop_flash_success"] = "Proposal submitted successfully!"
                         st.rerun()
 
         else:
@@ -157,7 +218,6 @@ def show_proposal_review():
 
     if role == "Supervisor" and proposals:
 
-        st.write("")
         st.markdown(
             """
             <p class="section-heading">Review a Proposal</p>
@@ -181,7 +241,7 @@ def show_proposal_review():
                     "Select Proposal",
                     proposal_ids,
                     format_func=lambda proposal_id: next(
-                        f'{proposal["title"]} - {proposal["researcher_id"]}'
+                        f'{proposal["title"]} - Researcher {proposal["researcher_id"]} (#{proposal["proposal_id"]})'
                         for proposal in proposals
                         if proposal["proposal_id"] == proposal_id
                     )
@@ -205,16 +265,17 @@ def show_proposal_review():
 
             with col_right:
 
+                status_choices = ["Pending", "Approved", "Rejected"]
+                cur_status = selected_proposal["status"]
+                if cur_status not in status_choices:
+                    cur_status = "Pending"
+
                 with st.form("review_form", border=False):
 
                     review_status = st.selectbox(
                         "Update Proposal Status",
-                        ["Pending", "Approved", "Rejected"],
-                        index=[
-                            "Pending",
-                            "Approved",
-                            "Rejected"
-                        ].index(selected_proposal["status"])
+                        status_choices,
+                        index=status_choices.index(cur_status)
                     )
 
                     supervisor_feedback = st.text_area(
@@ -244,5 +305,5 @@ def show_proposal_review():
                                 or "No additional feedback"
                             )
 
-                            st.success("Proposal review saved successfully!")
+                            st.session_state["prop_flash_success"] = "Proposal review saved successfully!"
                             st.rerun()

@@ -34,7 +34,7 @@ def show_auth():
 
                 st.markdown('<p class="card-title">Create an Account</p>', unsafe_allow_html=True)
                 st.markdown(
-                    '<p class="card-subtitle">Register as a researcher to submit and track projects.</p>',
+                    '<p class="card-subtitle">Register as a Researcher or Supervisor to access the portal.</p>',
                     unsafe_allow_html=True
                 )
 
@@ -42,6 +42,7 @@ def show_auth():
 
                     name = st.text_input("Full Name")
                     email = st.text_input("Email Address")
+                    role = st.selectbox("Role", ["Researcher", "Supervisor"])
                     password = st.text_input(
                         "Password",
                         type="password"
@@ -67,11 +68,11 @@ def show_auth():
                                 name.strip(),
                                 email.strip().lower(),
                                 password,
-                                "Researcher"
+                                role
                             )
 
                             if success:
-                                st.success("Registration successful! Please log in.")
+                                st.success("Registration successful! Please switch to Login to sign in.")
 
                             else:
                                 st.error("This email is already registered.")

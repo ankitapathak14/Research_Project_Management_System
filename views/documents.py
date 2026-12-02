@@ -11,53 +11,73 @@ from database import (
 )
 
 
+def _render_download_button(doc):
+    file_path = doc.get("file_path", "")
+    file_name = doc.get("file_name", "document")
+
+    if file_path and os.path.exists(file_path):
+        with open(file_path, "rb") as f:
+            file_bytes = f.read()
+        st.download_button(
+            label=f"Download {file_name}",
+            data=file_bytes,
+            file_name=file_name,
+            mime="application/octet-stream",
+            width="stretch",
+            key=f'dl_doc_{doc["document_id"]}'
+        )
+    else:
+        st.warning("The uploaded file could not be found on disk.")
+
+
 def show_documents():
 
     user = st.session_state["user"]
     role = user["role"]
+
+    flash_msg = st.session_state.pop("doc_flash_success", None)
 
     st.markdown(
         """
         <div class="page-header">
             <p class="section-label">DOCUMENTS</p>
             <h1>Document and Feedback Management</h1>
-            <p class="page-subtitle">Upload research documents and manage supervisor feedback.</p>
+            <p class="page-subtitle">Upload, access, and review research documents and supervisor feedback.</p>
         </div>
         """,
         unsafe_allow_html=True
     )
 
-    # RESEARCHER VIEW
+    if flash_msg:
+        st.success(flash_msg)
+
+    # ROLE DATA LOADING
 
     if role == "Researcher":
 
         researcher_id = user["user_id"]
-        projects = get_projects(researcher_id)
-        documents_list = get_documents(researcher_id)
+        projects = get_projects(researcher_id=researcher_id)
+        documents_list = get_documents(researcher_id=researcher_id)
 
         st.markdown(
             """
             <p class="section-heading">My Uploaded Documents</p>
-            <p class="section-sub">View your submitted files and supervisor feedback.</p>
+            <p class="section-sub">View your submitted files, download copies, and read supervisor feedback.</p>
             """,
             unsafe_allow_html=True
         )
 
-    # SUPERVISOR VIEW
-
     elif role == "Supervisor":
 
-        documents_list = get_documents()
+        documents_list = get_documents(supervisor_id=user["user_id"])
 
         st.markdown(
             """
             <p class="section-heading">Uploaded Research Documents</p>
-            <p class="section-sub">Review submitted research documents and provide feedback.</p>
+            <p class="section-sub">Download submitted documents and provide feedback to researchers.</p>
             """,
             unsafe_allow_html=True
         )
-
-    # ADMINISTRATOR VIEW
 
     elif role == "Administrator":
 
@@ -79,17 +99,16 @@ def show_documents():
 
     if documents_list:
 
-        document_data = []
-
-        for document in documents_list:
-
-            document_data.append({
+        document_data = [
+            {
                 "Document ID": document["document_id"],
                 "Project": document["project_title"],
                 "Document Title": document["document_title"],
                 "File Name": document["file_name"],
                 "Feedback": document["feedback"]
-            })
+            }
+            for document in documents_list
+        ]
 
         st.dataframe(
             document_data,
@@ -100,11 +119,49 @@ def show_documents():
     else:
         st.info("No documents have been uploaded yet.")
 
-    # RESEARCHER UPLOAD DOCUMENT
+    # RESEARCHER: ACCESS DOCUMENTS & READ FEEDBACK + UPLOAD
 
     if role == "Researcher":
 
-        st.write("")
+        if documents_list:
+            st.markdown(
+                """
+                <p class="section-heading">Access Document & Supervisor Feedback</p>
+                <p class="section-sub">Select a document to download it or read full feedback.</p>
+                """,
+                unsafe_allow_html=True
+            )
+
+            with st.container(border=True):
+                doc_options = {
+                    f'{d["document_title"]} ({d["file_name"]}) — ID: {d["document_id"]}': d["document_id"]
+                    for d in documents_list
+                }
+
+                col_a, col_b = st.columns([1, 1.35], gap="large")
+                with col_a:
+                    selected_doc_label = st.selectbox(
+                        "Select Document",
+                        list(doc_options.keys()),
+                        key="res_doc_select"
+                    )
+                    selected_doc = next(
+                        d for d in documents_list
+                        if d["document_id"] == doc_options[selected_doc_label]
+                    )
+                    _render_download_button(selected_doc)
+
+                with col_b:
+                    st.markdown(
+                        f"""
+                        <div class="detail-box">
+                            <div class="detail-box-label">Project: {html.escape(selected_doc["project_title"])} · Supervisor Feedback</div>
+                            {html.escape(selected_doc["feedback"])}
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
+
         st.markdown(
             """
             <p class="section-heading">Upload Research Document</p>
@@ -116,7 +173,7 @@ def show_documents():
         if projects:
 
             project_options = {
-                project["title"]: project["id"]
+                f'{project["title"]} (ID: {project["id"]})': project["id"]
                 for project in projects
             }
 
@@ -168,26 +225,25 @@ def show_documents():
 
                         add_document(
                             project_id,
-                            document_title,
+                            document_title.strip(),
                             uploaded_file.name,
                             file_path
                         )
 
-                        st.success("Document uploaded successfully!")
+                        st.session_state["doc_flash_success"] = "Document uploaded successfully!"
                         st.rerun()
 
         else:
             st.info("Please create a research project before uploading documents.")
 
-    # ONLY SUPERVISORS CAN PROVIDE FEEDBACK
+    # SUPERVISOR: DOWNLOAD DOCUMENT & PROVIDE FEEDBACK
 
-    if role == "Supervisor" and documents_list:
+    elif role == "Supervisor" and documents_list:
 
-        st.write("")
         st.markdown(
             """
             <p class="section-heading">Supervisor Review</p>
-            <p class="section-sub">Select a submitted document to add or update feedback.</p>
+            <p class="section-sub">Select a submitted document to download and record feedback.</p>
             """,
             unsafe_allow_html=True
         )
@@ -228,12 +284,20 @@ def show_documents():
                     unsafe_allow_html=True
                 )
 
+                _render_download_button(selected_data)
+
             with col_right:
+
+                initial_feedback = (
+                    "" if selected_data["feedback"] == "No feedback yet"
+                    else selected_data["feedback"]
+                )
 
                 feedback = st.text_area(
                     "Supervisor Feedback",
-                    value=selected_data["feedback"],
-                    height=135
+                    value=initial_feedback,
+                    height=135,
+                    key=f"sup_feedback_text_{selected_document_id}"
                 )
 
                 if st.button("Save Feedback", width="stretch"):
@@ -244,8 +308,36 @@ def show_documents():
                     else:
                         update_document_feedback(
                             selected_document_id,
-                            feedback
+                            feedback.strip()
                         )
 
-                        st.success("Feedback saved successfully!")
+                        st.session_state["doc_flash_success"] = "Feedback saved successfully!"
                         st.rerun()
+
+    # ADMINISTRATOR: DOWNLOAD ACCESS
+
+    elif role == "Administrator" and documents_list:
+
+        st.markdown(
+            """
+            <p class="section-heading">Access Document</p>
+            <p class="section-sub">Select a document to download a copy.</p>
+            """,
+            unsafe_allow_html=True
+        )
+
+        with st.container(border=True):
+            doc_options = {
+                f'{d["document_title"]} ({d["file_name"]}) — ID: {d["document_id"]}': d["document_id"]
+                for d in documents_list
+            }
+            selected_doc_label = st.selectbox(
+                "Select Document",
+                list(doc_options.keys()),
+                key="admin_doc_select"
+            )
+            selected_doc = next(
+                d for d in documents_list
+                if d["document_id"] == doc_options[selected_doc_label]
+            )
+            _render_download_button(selected_doc)

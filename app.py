@@ -2,7 +2,7 @@ import html
 import streamlit as st
 
 from views import research_proj, proposal_rev
-from views import milestones, documents, notifications, reports
+from views import milestones, documents, reports
 from views import auth
 
 from views.researcher import dashboard as researcher_dashboard
@@ -65,7 +65,7 @@ if st.sidebar.button("Logout", width="stretch"):
 st.sidebar.markdown("---")
 
 
-# Role-based navigation
+# Role-based navigation (basic status tracking only, no notifications)
 
 if role == "Researcher":
 
@@ -75,7 +75,6 @@ if role == "Researcher":
         "Proposal Review",
         "Milestones",
         "Documents & Feedback",
-        "Notifications",
         "Reports"
     ]
 
@@ -87,7 +86,6 @@ elif role == "Supervisor":
         "Proposal Review",
         "Milestones",
         "Documents & Feedback",
-        "Notifications",
         "Reports"
     ]
 
@@ -96,7 +94,6 @@ elif role == "Administrator":
     pages = [
         "Dashboard",
         "Research Projects",
-        "Notifications",
         "Reports"
     ]
 
@@ -112,7 +109,7 @@ page = st.sidebar.radio(
 
 st.sidebar.markdown("---")
 st.sidebar.caption("Research Management Portal")
-st.sidebar.caption("Prototype Version 1.0")
+st.sidebar.caption("Academic RPMS")
 
 
 # Page routing
@@ -145,31 +142,5 @@ elif page == "Documents & Feedback":
     documents.show_documents()
 
 
-elif page == "Notifications":
-    st.markdown(
-        """
-        <div class="page-header">
-            <p class="section-label">UPDATES</p>
-            <h1>Notifications</h1>
-            <p class="page-subtitle">View project updates and notifications.</p>
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
-    with st.container(border=True):
-        st.info("No notifications available at this time.")
-
-
 elif page == "Reports":
-    st.markdown(
-        """
-        <div class="page-header">
-            <p class="section-label">ANALYTICS</p>
-            <h1>Research Reports</h1>
-            <p class="page-subtitle">Generate reports on research project progress.</p>
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
-    with st.container(border=True):
-        st.info("Report generation tools will appear here.")
+    reports.show_reports()

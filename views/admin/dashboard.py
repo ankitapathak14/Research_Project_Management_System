@@ -1,8 +1,7 @@
 import html
-import sqlite3
 import streamlit as st
 
-from database import get_projects
+from database import get_connection, get_projects
 
 
 def show_dashboard():
@@ -12,7 +11,7 @@ def show_dashboard():
     projects = get_projects()
 
     # Get registered users
-    conn = sqlite3.connect("rpms.db")
+    conn = get_connection()
     cursor = conn.cursor()
 
     cursor.execute("SELECT COUNT(*) FROM users")
@@ -97,8 +96,6 @@ def show_dashboard():
             unsafe_allow_html=True
         )
 
-    st.write("")
-
     # Project summary
     st.markdown(
         """
@@ -130,8 +127,6 @@ def show_dashboard():
             """,
             unsafe_allow_html=True
         )
-
-    st.write("")
 
     # Recent projects
     st.markdown(
